@@ -12,6 +12,7 @@ import '../chart_colors.dart';
 import 'budget_edit_screen.dart';
 import 'investments_screen.dart' show StatTile;
 import 'recurring_screen.dart';
+import 'reminders_screen.dart';
 import 'subscriptions_screen.dart';
 
 /// A month's spending against its budgets: the total, what recurring
@@ -27,6 +28,11 @@ class BudgetScreen extends ConsumerWidget {
       appBar: AppBar(
         title: const Text('Budget'),
         actions: [
+          IconButton(
+            tooltip: 'Reminders',
+            icon: const Icon(Icons.notifications_outlined),
+            onPressed: () => RemindersScreen.open(context),
+          ),
           IconButton(
             tooltip: 'Subscriptions',
             icon: const Icon(Icons.subscriptions_outlined),

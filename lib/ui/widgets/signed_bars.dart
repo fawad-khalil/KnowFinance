@@ -91,6 +91,9 @@ class SignedBars extends StatelessWidget {
                 Expanded(
                   child: i % every == 0
                       ? OverflowBox(
+                          // Without a zero minimum, a column wider than 48
+                          // (few bars on a wide screen) fails its layout.
+                          minWidth: 0,
                           maxWidth: 48,
                           child: Text(
                             fmt.format(periods[i].start),

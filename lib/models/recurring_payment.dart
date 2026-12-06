@@ -1,5 +1,8 @@
 import 'entry.dart';
 
+/// Stored as a payment's or reminder's days-before to mean no reminder.
+const reminderOff = -1;
+
 enum RepeatUnit {
   week('week', 'weekly'),
   month('month', 'monthly'),
@@ -27,6 +30,7 @@ class RecurringPayment {
     this.autoPost = true,
     this.paused = false,
     this.subscription = false,
+    this.remindDays,
     required this.createdOn,
   });
 
@@ -50,6 +54,10 @@ class RecurringPayment {
   /// A service paid for on a plan (streaming, cloud storage, software),
   /// listed on the Subscriptions screen.
   final bool subscription;
+
+  /// How many days before each due date to send a reminder: null follows
+  /// the Reminders setting, [reminderOff] sends none, 0 is on the day.
+  final int? remindDays;
 
   /// Due dates before this were before the payment was set up, so they are
   /// neither posted nor shown as missed; the user logged them already.
@@ -117,6 +125,7 @@ class RecurringPayment {
     bool? autoPost,
     bool? paused,
     bool? subscription,
+    int? Function()? remindDays,
   }) =>
       RecurringPayment(
         id: id,
@@ -131,6 +140,7 @@ class RecurringPayment {
         autoPost: autoPost ?? this.autoPost,
         paused: paused ?? this.paused,
         subscription: subscription ?? this.subscription,
+        remindDays: remindDays != null ? remindDays() : this.remindDays,
         createdOn: createdOn,
       );
 
@@ -147,6 +157,7 @@ class RecurringPayment {
         'auto_post': autoPost ? 1 : 0,
         'paused': paused ? 1 : 0,
         'subscription': subscription ? 1 : 0,
+        'remind_days': remindDays,
         'created_on': dateKey(createdOn),
       };
 
@@ -163,6 +174,7 @@ class RecurringPayment {
         autoPost: (m['auto_post'] as int) == 1,
         paused: (m['paused'] as int) == 1,
         subscription: (m['subscription'] as int? ?? 0) == 1,
+        remindDays: m['remind_days'] as int?,
         createdOn: DateTime.parse(m['created_on'] as String),
       );
 }

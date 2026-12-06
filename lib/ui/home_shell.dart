@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../feedback/feature_request.dart';
 import '../state/budget_providers.dart';
 import '../state/providers.dart';
+import '../state/reminder_providers.dart';
 
 import 'screens/budget_screen.dart';
 import 'screens/entries_screen.dart';
@@ -26,6 +27,12 @@ class _HomeShellState extends ConsumerState<HomeShell> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) => _postRecurring());
+    // Every change to payments, reminders or their settings redoes the
+    // scheduled notifications, so they never go out for something paid,
+    // deleted or changed.
+    ref.listenManual(notificationPlanProvider, (_, next) {
+      if (next case AsyncData(:final value)) ref.read(reminderNotificationsProvider).reschedule(value);
+    }, fireImmediately: true);
   }
 
   /// Logs recurring payments that fell due since the app was last opened.

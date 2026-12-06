@@ -9,6 +9,7 @@ import '../../models/enums.dart';
 import '../../models/recurring_payment.dart';
 import '../../state/budget_providers.dart';
 import '../../state/providers.dart';
+import 'reminders_screen.dart' show RemindPicker;
 
 /// Rent, bills, fees and subscriptions that repeat on a schedule.
 class RecurringScreen extends ConsumerWidget {
@@ -117,6 +118,7 @@ class _RecurringFormState extends ConsumerState<RecurringForm> {
   late var _autoPost = _init?.autoPost ?? true;
   late var _paused = _init?.paused ?? false;
   late var _subscription = _init?.subscription ?? false;
+  late int? _remindDays = _init?.remindDays;
   var _saving = false;
 
   static DateTime get _today {
@@ -149,6 +151,7 @@ class _RecurringFormState extends ConsumerState<RecurringForm> {
       autoPost: _autoPost,
       paused: _paused,
       subscription: _subscription,
+      remindDays: _remindDays,
       createdOn: _today,
     );
     final p = _p == null
@@ -165,6 +168,7 @@ class _RecurringFormState extends ConsumerState<RecurringForm> {
             autoPost: values.autoPost,
             paused: values.paused,
             subscription: values.subscription,
+            remindDays: () => values.remindDays,
           );
     await ref.read(repositoryProvider).saveRecurring(p);
     if (_p?.paused == true && !p.paused) await ref.read(recurringServiceProvider).skipWhilePaused(p);
@@ -352,6 +356,8 @@ class _RecurringFormState extends ConsumerState<RecurringForm> {
                 padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
                 child: Text('Next: ${preview.map(DateFormat('d MMM yyyy').format).join(', ')}', style: theme.textTheme.bodySmall),
               ),
+            const SizedBox(height: 16),
+            RemindPicker(value: _remindDays, onChanged: (v) => setState(() => _remindDays = v)),
             const SizedBox(height: 8),
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
