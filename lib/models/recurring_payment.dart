@@ -95,6 +95,16 @@ class RecurringPayment {
     return out;
   }
 
+  /// The first due date from [today] on that hasn't been paid or skipped
+  /// ([settled] holds those as date keys), or null when paused or ended.
+  DateTime? nextDue(DateTime today, {Set<String> settled = const {}}) {
+    if (paused) return null;
+    for (final d in dueDates(today, DateTime(today.year + 3, today.month, today.day))) {
+      if (!settled.contains(dateKey(d))) return d;
+    }
+    return null;
+  }
+
   RecurringPayment copyWith({
     String? name,
     int? categoryId,

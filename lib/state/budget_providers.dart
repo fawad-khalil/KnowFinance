@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../models/budget.dart';
+import '../models/entry.dart' show dateKey;
 import '../models/entry_filter.dart';
 import '../models/recurring_payment.dart';
 import '../services/budget_tracker.dart';
@@ -32,6 +33,20 @@ final budgetsProvider = FutureProvider<List<Budget>>((ref) {
 final recurringProvider = FutureProvider<List<RecurringPayment>>((ref) {
   ref.watch(dataVersionProvider);
   return ref.watch(repositoryProvider).recurringPayments();
+});
+
+/// Due dates from today on that are paid or skipped already, by payment id,
+/// so a payment logged today shows its following date as next.
+final settledAheadProvider = FutureProvider<Map<int, Set<String>>>((ref) async {
+  ref.watch(dataVersionProvider);
+  final n = DateTime.now();
+  final today = DateTime(n.year, n.month, n.day);
+  final posts = await ref.watch(repositoryProvider).recurringPosts(from: today, to: DateTime(today.year + 3, today.month, today.day));
+  final out = <int, Set<String>>{};
+  for (final p in posts) {
+    out.putIfAbsent(p.recurringId, () => {}).add(dateKey(p.due));
+  }
+  return out;
 });
 
 /// The selected month's spending against its budgets.
@@ -75,8 +90,10 @@ final subscriptionsProvider = FutureProvider<SubscriptionsOverview>((ref) async 
     if (r != null) rates[c] = r;
   }
   final since = today.subtract(const Duration(days: untrackedLookbackDays));
+  final posts = await ref.watch(repositoryProvider).recurringPosts(from: today, to: DateTime(today.year + 3, today.month, today.day));
   return buildSubscriptions(
     payments: payments,
+    posts: posts,
     entries: await ref.watch(repositoryProvider).entries(EntryFilter(preset: DatePreset.custom, range: DateRange(since, today))),
     categories: await ref.watch(categoriesProvider.future).then((l) => {for (final c in l) c.id!: c}),
     home: home,

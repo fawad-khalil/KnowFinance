@@ -94,6 +94,8 @@ class _List extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
+    final n = DateTime.now();
+    final today = DateTime(n.year, n.month, n.day);
     final muted = theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant);
     return ListView(
       padding: const EdgeInsets.only(bottom: 96),
@@ -133,11 +135,11 @@ class _List extends ConsumerWidget {
               if (l.payment.paused)
                 'paused'
               else if (l.next case final next?)
-                'next ${DateFormat('d MMM').format(next)}'
+                'next ${dueLabel(next, today)}'
               else
                 'ended',
               if (l.payment.unit != RepeatUnit.month || l.payment.every != 1 || l.payment.currency != s.home)
-                if (l.monthly case final m?) '${formatMoney(m.roundToDouble(), s.home)} a month',
+                if (l.monthly case final m?) '${formatMoney(m.roundToDouble(), s.home)}/mo',
             ].join(' · ')),
             trailing: Text(formatMoney(l.payment.amount, l.payment.currency), style: theme.textTheme.titleSmall),
             onTap: () => RecurringForm.open(context, payment: l.payment),
