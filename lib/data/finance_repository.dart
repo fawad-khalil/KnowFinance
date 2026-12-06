@@ -10,6 +10,7 @@ import '../models/enums.dart';
 import '../models/investment.dart';
 import '../models/loan.dart';
 import '../models/recurring_payment.dart';
+import '../models/reminder.dart';
 import '../services/analytics.dart';
 import 'app_database.dart';
 
@@ -375,10 +376,26 @@ class FinanceRepository {
   Future<void> undoRecurringPost(int recurringId, DateTime due) =>
       _db.delete('recurring_posts', where: 'recurring_id = ? AND due = ?', whereArgs: [recurringId, dateKey(due)]);
 
+  // Reminders
+
+  Future<List<Reminder>> reminders() async {
+    final rows = await _db.query('reminders', orderBy: 'due_date, title COLLATE NOCASE');
+    return rows.map(Reminder.fromMap).toList();
+  }
+
+  Future<int> saveReminder(Reminder r) async {
+    final map = r.toMap()..remove('id');
+    if (r.id == null) return _db.insert('reminders', map);
+    await _db.update('reminders', map, where: 'id = ?', whereArgs: [r.id]);
+    return r.id!;
+  }
+
+  Future<void> deleteReminder(int id) => _db.delete('reminders', where: 'id = ?', whereArgs: [id]);
+
   /// Removes every entry, asset, loan, import, budget and recurring payment,
   /// keeping types and cached rates. Only offered in debug builds, before loading sample data.
   Future<void> clearAll() => _db.transaction((txn) async {
-        for (final t in ['recurring_posts', 'recurring', 'budgets', 'imports', 'entries', 'investments', 'loans']) {
+        for (final t in ['reminders', 'recurring_posts', 'recurring', 'budgets', 'imports', 'entries', 'investments', 'loans']) {
           await txn.delete(t);
         }
       });

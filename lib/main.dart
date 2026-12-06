@@ -4,7 +4,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'data/app_database.dart';
 import 'feedback/feature_request.dart';
+import 'services/reminder_notifications.dart';
 import 'state/providers.dart';
+import 'state/reminder_providers.dart';
 import 'ui/home_shell.dart';
 
 Future<void> main() async {
@@ -15,6 +17,7 @@ Future<void> main() async {
     overrides: [
       appDatabaseProvider.overrideWithValue(db),
       preferencesProvider.overrideWithValue(prefs),
+      reminderNotificationsProvider.overrideWithValue(LocalReminderNotifications()),
     ],
     child: const KnowFinanceApp(),
   ));

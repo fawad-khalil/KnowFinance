@@ -10,7 +10,7 @@ class AppDatabase {
 
   final Database db;
 
-  static const _version = 8;
+  static const _version = 9;
 
   /// Opens the on-device database. [factory] and [path] let tests use an
   /// in-memory database through sqflite_common_ffi.
@@ -78,6 +78,7 @@ class AppDatabase {
     await _createLoans(db);
     await _createBudgets(db);
     await _addSubscriptions(db);
+    await _addReminders(db);
   }
 
   static Future<void> _upgrade(Database db, int from, int to) async {
@@ -91,6 +92,28 @@ class AppDatabase {
     }
     if (from < 7) await _createBudgets(db);
     if (from < 8) await _addSubscriptions(db);
+    if (from < 9) await _addReminders(db);
+  }
+
+  /// Reminders the user adds for anything not set up as a recurring
+  /// payment (a one-off fee, a bill paid in cash), and how many days ahead
+  /// each recurring payment reminds, when it differs from the setting.
+  static Future<void> _addReminders(Database db) async {
+    await db.execute('ALTER TABLE recurring ADD COLUMN remind_days INTEGER');
+    await db.execute('''
+      CREATE TABLE reminders (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        title TEXT NOT NULL,
+        amount REAL,
+        currency TEXT,
+        category_id INTEGER REFERENCES categories(id) ON DELETE SET NULL,
+        due_date TEXT NOT NULL,
+        every INTEGER NOT NULL DEFAULT 1,
+        unit TEXT,
+        remind_days INTEGER,
+        note TEXT NOT NULL DEFAULT '',
+        created_on TEXT NOT NULL
+      )''');
   }
 
   /// Recurring payments marked as subscriptions. Ones already set up under

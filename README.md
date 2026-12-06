@@ -106,6 +106,31 @@ Subscriptions (Budget tab › Subscriptions icon):
   last 100 days that are not set up yet; one tap fills in the form from the
   latest payment
 
+Reminders (Budget tab › bell icon):
+
+- A notification before each recurring payment and subscription falls due,
+  and before reminders you add yourself. By default 1 day before at 9 AM;
+  both can be changed, or reminders turned off, at the top of the screen
+- Each recurring payment and reminder can pick its own day (on the day, 1
+  to 7 days before) or not remind at all, with "Remind me" on its form
+- "Coming up" lists everything due in the next month, and manual payments
+  still unpaid from the last 45 days, with what each comes to
+- "Found in your expenses" lists payments with the same note made on a
+  regular schedule (weekly, monthly, every 3 or 6 months, yearly) in the
+  last 400 days that are not set up yet: utility bills, subscriptions, rent,
+  fees and so on. Two payments are enough under Subscriptions, Utilities,
+  Mobile & internet, Rent and Education, three under any other type; one
+  under Subscriptions counts as monthly. Ones not paid for over one and a
+  half cycles are taken as stopped. Each can be added as a recurring
+  payment, turned into a plain reminder, or marked as not repeating
+- Your own reminders: anything to pay that is not logged automatically, such
+  as a credit card bill or car insurance, once or on a schedule, with an
+  optional amount, type and note (shown in the notification). A reminder
+  only reminds; nothing is logged for it
+- Notifications are scheduled on the device for the next two months and
+  redone whenever a payment or reminder changes, so nothing is sent for a
+  payment already marked paid or skipped
+
 Reports:
 
 - Year by year: income, Needs, Wants, money put into Savings types,
