@@ -25,8 +25,8 @@ class InsightsScreen extends ConsumerWidget {
     final range = ref.watch(filterProvider).effectiveRange();
     final previous = ref.watch(previousPeriodEntriesProvider).value;
 
+    // Shown as a sub-tab of Analytics, which owns the app bar.
     return Scaffold(
-      appBar: AppBar(title: const Text('Insights')),
       body: Column(
         children: [
           const FilterBar(datesOnly: true),

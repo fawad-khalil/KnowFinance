@@ -6,11 +6,10 @@ import '../state/budget_providers.dart';
 import '../state/providers.dart';
 import '../state/reminder_providers.dart';
 
+import 'screens/analytics_screen.dart';
 import 'screens/budget_screen.dart';
 import 'screens/entries_screen.dart';
-import 'screens/insights_screen.dart';
 import 'screens/investments_screen.dart';
-import 'screens/reports_screen.dart';
 import 'screens/settings_screen.dart';
 
 class HomeShell extends ConsumerStatefulWidget {
@@ -41,8 +40,12 @@ class _HomeShellState extends ConsumerState<HomeShell> {
     if (posted > 0 && mounted) ref.read(dataVersionProvider.notifier).bump();
   }
 
-  static const _pages = [EntriesScreen(), InsightsScreen(), BudgetScreen(), InvestmentsScreen(), ReportsScreen(), SettingsScreen()];
-  static const _names = ['Entries', 'Insights', 'Budget', 'Assets', 'Reports', 'Settings'];
+  static const _pages = [EntriesScreen(), AnalyticsScreen(), BudgetScreen(), InvestmentsScreen(), SettingsScreen()];
+  static const _names = ['Entries', 'Analytics', 'Budget', 'Assets', 'Settings'];
+
+  /// The screen name sent with feedback, including the Analytics sub-tab.
+  String _screenName() =>
+      _names[_index] == 'Analytics' ? 'Analytics › ${analyticsSubTabNames[analyticsSubTab.value]}' : _names[_index];
 
   @override
   Widget build(BuildContext context) {
@@ -55,7 +58,7 @@ class _HomeShellState extends ConsumerState<HomeShell> {
             Positioned(
               left: 16,
               bottom: 16,
-              child: FeatureRequestButton(screenName: () => _names[_index]),
+              child: FeatureRequestButton(screenName: _screenName),
             ),
         ],
       ),
@@ -64,10 +67,9 @@ class _HomeShellState extends ConsumerState<HomeShell> {
         onDestinationSelected: (i) => setState(() => _index = i),
         destinations: const [
           NavigationDestination(icon: Icon(Icons.receipt_long_outlined), selectedIcon: Icon(Icons.receipt_long), label: 'Entries'),
-          NavigationDestination(icon: Icon(Icons.pie_chart_outline), selectedIcon: Icon(Icons.pie_chart), label: 'Insights'),
+          NavigationDestination(icon: Icon(Icons.insights_outlined), selectedIcon: Icon(Icons.insights), label: 'Analytics'),
           NavigationDestination(icon: Icon(Icons.savings_outlined), selectedIcon: Icon(Icons.savings), label: 'Budget'),
           NavigationDestination(icon: Icon(Icons.trending_up), selectedIcon: Icon(Icons.trending_up), label: 'Assets'),
-          NavigationDestination(icon: Icon(Icons.table_chart_outlined), selectedIcon: Icon(Icons.table_chart), label: 'Reports'),
           NavigationDestination(icon: Icon(Icons.settings_outlined), selectedIcon: Icon(Icons.settings), label: 'Settings'),
         ],
       ),
