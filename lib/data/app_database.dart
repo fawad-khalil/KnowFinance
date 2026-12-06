@@ -10,7 +10,7 @@ class AppDatabase {
 
   final Database db;
 
-  static const _version = 7;
+  static const _version = 8;
 
   /// Opens the on-device database. [factory] and [path] let tests use an
   /// in-memory database through sqflite_common_ffi.
@@ -77,6 +77,7 @@ class AppDatabase {
     // After the defaults, so their ids stay as they were.
     await _createLoans(db);
     await _createBudgets(db);
+    await _addSubscriptions(db);
   }
 
   static Future<void> _upgrade(Database db, int from, int to) async {
@@ -89,6 +90,16 @@ class AppDatabase {
       await _backfillPaymentDetails(db);
     }
     if (from < 7) await _createBudgets(db);
+    if (from < 8) await _addSubscriptions(db);
+  }
+
+  /// Recurring payments marked as subscriptions. Ones already set up under
+  /// the Subscriptions expense type start out marked.
+  static Future<void> _addSubscriptions(Database db) async {
+    await db.execute('ALTER TABLE recurring ADD COLUMN subscription INTEGER NOT NULL DEFAULT 0');
+    await db.execute('''
+      UPDATE recurring SET subscription = 1
+      WHERE category_id IN (SELECT id FROM categories WHERE name = 'Subscriptions')''');
   }
 
   /// Which bank, who, their bank, how and when: what money insights group

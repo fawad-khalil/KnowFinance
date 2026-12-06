@@ -52,7 +52,11 @@ class RecurringScreen extends ConsumerWidget {
                       for (final p in list)
                         ListTile(
                           enabled: !p.paused,
-                          leading: Icon(p.autoPost ? Icons.autorenew : Icons.notifications_none),
+                          leading: Icon(p.subscription
+                              ? Icons.subscriptions_outlined
+                              : p.autoPost
+                                  ? Icons.autorenew
+                                  : Icons.notifications_none),
                           title: Text(p.name),
                           subtitle: Text([
                             p.scheduleLabel,
@@ -80,12 +84,18 @@ class RecurringScreen extends ConsumerWidget {
 }
 
 class RecurringForm extends ConsumerStatefulWidget {
-  const RecurringForm({super.key, this.payment});
+  const RecurringForm({super.key, this.payment, this.draft});
 
+  /// The payment being edited, or null for a new one.
   final RecurringPayment? payment;
 
-  static Future<void> open(BuildContext context, {RecurringPayment? payment}) => Navigator.of(context).push(
-        MaterialPageRoute(fullscreenDialog: true, builder: (_) => RecurringForm(payment: payment)),
+  /// Starting values for a new payment, such as a subscription found in the
+  /// expenses.
+  final RecurringPayment? draft;
+
+  static Future<void> open(BuildContext context, {RecurringPayment? payment, RecurringPayment? draft}) =>
+      Navigator.of(context).push(
+        MaterialPageRoute(fullscreenDialog: true, builder: (_) => RecurringForm(payment: payment, draft: draft)),
       );
 
   @override
@@ -95,16 +105,19 @@ class RecurringForm extends ConsumerStatefulWidget {
 class _RecurringFormState extends ConsumerState<RecurringForm> {
   final _form = GlobalKey<FormState>();
   late final RecurringPayment? _p = widget.payment;
-  late final _name = TextEditingController(text: _p?.name ?? '');
-  late final _amount = TextEditingController(text: _p == null ? '' : _plain(_p.amount));
-  late final _every = TextEditingController(text: '${_p?.every ?? 1}');
-  late String _currency = _p?.currency ?? ref.read(homeCurrencyProvider);
-  late int? _categoryId = _p?.categoryId;
-  late var _unit = _p?.unit ?? RepeatUnit.month;
-  late var _start = _p?.startDate ?? _today;
-  late DateTime? _end = _p?.endDate;
-  late var _autoPost = _p?.autoPost ?? true;
-  late var _paused = _p?.paused ?? false;
+  late final RecurringPayment? _init = widget.payment ?? widget.draft;
+  late final _name = TextEditingController(text: _init?.name ?? '');
+  late final _amount = TextEditingController(text: _init == null || _init.amount <= 0 ? '' : _plain(_init.amount));
+  late final _every = TextEditingController(text: '${_init?.every ?? 1}');
+  late String _currency = _init?.currency ?? ref.read(homeCurrencyProvider);
+  // A draft may leave the type to pick (a negative id).
+  late int? _categoryId = switch (_init?.categoryId) { final id? when id >= 0 => id, _ => null };
+  late var _unit = _init?.unit ?? RepeatUnit.month;
+  late var _start = _init?.startDate ?? _today;
+  late DateTime? _end = _init?.endDate;
+  late var _autoPost = _init?.autoPost ?? true;
+  late var _paused = _init?.paused ?? false;
+  late var _subscription = _init?.subscription ?? false;
   var _saving = false;
 
   static DateTime get _today {
@@ -136,6 +149,7 @@ class _RecurringFormState extends ConsumerState<RecurringForm> {
       endDate: _end,
       autoPost: _autoPost,
       paused: _paused,
+      subscription: _subscription,
       createdOn: _today,
     );
     final p = _p == null
@@ -151,6 +165,7 @@ class _RecurringFormState extends ConsumerState<RecurringForm> {
             endDate: () => values.endDate,
             autoPost: values.autoPost,
             paused: values.paused,
+            subscription: values.subscription,
           );
     await ref.read(repositoryProvider).saveRecurring(p);
     if (_p?.paused == true && !p.paused) await ref.read(recurringServiceProvider).skipWhilePaused(p);
@@ -198,7 +213,12 @@ class _RecurringFormState extends ConsumerState<RecurringForm> {
         .take(3);
     return Scaffold(
       appBar: AppBar(
-        title: Text(_p == null ? 'New recurring payment' : 'Edit recurring payment'),
+        title: Text(switch ((_p == null, _subscription)) {
+          (true, true) => 'New subscription',
+          (true, false) => 'New recurring payment',
+          (false, true) => 'Edit subscription',
+          (false, false) => 'Edit recurring payment',
+        }),
         actions: [
           if (_p != null) IconButton(tooltip: 'Delete', icon: const Icon(Icons.delete_outline), onPressed: _delete),
           TextButton(onPressed: _saving ? null : _save, child: const Text('Save')),
@@ -265,7 +285,11 @@ class _RecurringFormState extends ConsumerState<RecurringForm> {
               items: [
                 for (final c in cats) DropdownMenuItem(value: c.id, child: Text('${c.name}  ·  ${c.bucket!.label}')),
               ],
-              onChanged: (v) => setState(() => _categoryId = v),
+              onChanged: (v) => setState(() {
+                _categoryId = v;
+                // Picking the Subscriptions type on a new payment marks it as one.
+                if (_p == null && cats.any((c) => c.id == v && c.name.toLowerCase() == 'subscriptions')) _subscription = true;
+              }),
               validator: (v) => v == null ? 'Pick a type' : null,
             ),
             const SizedBox(height: 16),
@@ -338,6 +362,13 @@ class _RecurringFormState extends ConsumerState<RecurringForm> {
                   : 'It shows as due on the Budget tab until you mark it paid with the actual amount.'),
               value: _autoPost,
               onChanged: (v) => setState(() => _autoPost = v),
+            ),
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: const Text('Subscription'),
+              subtitle: const Text('A service on a plan, such as streaming, cloud storage or software. Listed under Subscriptions.'),
+              value: _subscription,
+              onChanged: (v) => setState(() => _subscription = v),
             ),
             if (_p != null)
               SwitchListTile(

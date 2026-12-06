@@ -12,6 +12,7 @@ import '../chart_colors.dart';
 import 'budget_edit_screen.dart';
 import 'investments_screen.dart' show StatTile;
 import 'recurring_screen.dart';
+import 'subscriptions_screen.dart';
 
 /// A month's spending against its budgets: the total, what recurring
 /// payments are due, and each expense type.
@@ -26,6 +27,11 @@ class BudgetScreen extends ConsumerWidget {
       appBar: AppBar(
         title: const Text('Budget'),
         actions: [
+          IconButton(
+            tooltip: 'Subscriptions',
+            icon: const Icon(Icons.subscriptions_outlined),
+            onPressed: () => SubscriptionsScreen.open(context),
+          ),
           IconButton(
             tooltip: 'Recurring payments',
             icon: const Icon(Icons.event_repeat),

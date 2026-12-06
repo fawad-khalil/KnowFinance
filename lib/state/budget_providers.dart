@@ -5,6 +5,7 @@ import '../models/entry_filter.dart';
 import '../models/recurring_payment.dart';
 import '../services/budget_tracker.dart';
 import '../services/recurring_service.dart';
+import '../services/subscriptions.dart';
 import 'providers.dart';
 
 final recurringServiceProvider =
@@ -56,5 +57,30 @@ final budgetMonthDataProvider = FutureProvider<BudgetMonth>((ref) async {
     categories: await ref.watch(categoriesProvider.future).then((l) => {for (final c in l) c.id!: c}),
     home: home,
     rates: rates,
+  );
+});
+
+/// Subscriptions with what they cost, and subscription expenses not set up
+/// as one yet.
+final subscriptionsProvider = FutureProvider<SubscriptionsOverview>((ref) async {
+  ref.watch(dataVersionProvider);
+  final home = ref.watch(homeCurrencyProvider);
+  final n = DateTime.now();
+  final today = DateTime(n.year, n.month, n.day);
+  final payments = await ref.watch(recurringProvider.future);
+  final fx = ref.watch(fxServiceProvider);
+  final rates = <String, double>{};
+  for (final c in payments.where((p) => p.subscription).map((p) => p.currency).toSet()..remove(home)) {
+    final r = await fx.rate(c, home, today);
+    if (r != null) rates[c] = r;
+  }
+  final since = today.subtract(const Duration(days: untrackedLookbackDays));
+  return buildSubscriptions(
+    payments: payments,
+    entries: await ref.watch(repositoryProvider).entries(EntryFilter(preset: DatePreset.custom, range: DateRange(since, today))),
+    categories: await ref.watch(categoriesProvider.future).then((l) => {for (final c in l) c.id!: c}),
+    home: home,
+    rates: rates,
+    today: today,
   );
 });
