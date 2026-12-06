@@ -33,8 +33,8 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
     final cats = ref.watch(categoryByIdProvider);
     final home = ref.watch(homeCurrencyProvider);
 
+    // Shown as a sub-tab of Analytics, which owns the app bar.
     return Scaffold(
-      appBar: AppBar(title: const Text('Reports')),
       body: all.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, _) => Center(child: Text('Could not load: $e')),
@@ -44,7 +44,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
           if (_year != null && !years.contains(_year)) _year = null;
           final scoped = _year == null ? entries : entries.where((e) => e.date.year == _year).toList();
           return ListView(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 88),
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 88),
             children: [
               SingleChildScrollView(
                 scrollDirection: Axis.horizontal,

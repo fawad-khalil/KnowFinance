@@ -69,8 +69,14 @@ void main() {
       }
 
       // "Gold" is the gold asset's own page, opened from the Assets list.
-      await tester.tap(find.text(switch (tab) { 'Gold' || 'Loans' => 'Assets', 'Money flow' || 'Raast' => 'Insights', _ => tab }).last);
+      final analytics = const {'Insights', 'Money flow', 'Raast', 'Reports'}.contains(tab);
+      await tester.tap(find.text(switch (tab) { 'Gold' || 'Loans' => 'Assets', _ when analytics => 'Analytics', _ => tab }).last);
       await settle();
+      // Insights and Reports are sub-tabs at the top of Analytics.
+      if (analytics) {
+        await tester.tap(find.widgetWithText(Tab, tab == 'Reports' ? 'Reports' : 'Insights'));
+        await settle();
+      }
       if (tab == 'Money flow' || tab == 'Raast') {
         await tester.tap(find.text('Money patterns'));
         await settle();

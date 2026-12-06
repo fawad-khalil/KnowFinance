@@ -21,6 +21,9 @@ Changes against an earlier month, period or year show an arrow in the
 direction the number moved, green when that is good (income or savings up,
 spending down) and red when it is not.
 
+Analytics tab (Insights and Reports as tabs at the top; each keeps its
+scroll position and settings while you switch between them):
+
 Insights:
 
 - This month so far: how much was saved (income minus Needs and Wants) and
@@ -181,7 +184,7 @@ flutter run            # with a phone or emulator connected
 flutter test
 ```
 
-To render the Insights, Assets (list and the gold page) and Reports screens to PNGs with sample data:
+To render the Insights and Reports sub-tabs, and Assets (list and the gold page) screens to PNGs with sample data:
 
 ```sh
 FLUTTER_ROOT=<flutter sdk> SCREENSHOT_DIR=/tmp/shots flutter test test/ui/screenshots_test.dart --update-goldens
