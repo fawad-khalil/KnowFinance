@@ -92,6 +92,20 @@ Loans (Assets tab › Loans):
   what you owe, what you are owed and the net. Interest is spending: log it
   as a separate expense
 
+Subscriptions (Budget tab › Subscriptions icon):
+
+- Every service you subscribe to, with its amount, how often it is charged
+  and when it is next due. Paused and ended ones are listed after the rest
+- What they cost together per month and per year in the home currency;
+  weekly and yearly plans and foreign-currency ones are converted to a
+  monthly amount
+- A subscription is a recurring payment with the Subscription switch on
+  (on by itself under the Subscriptions type), so it is logged when due and
+  budgeted for like any other
+- "Found in your expenses" lists services paid under Subscriptions in the
+  last 100 days that are not set up yet; one tap fills in the form from the
+  latest payment
+
 Reports:
 
 - Year by year: income, Needs, Wants, money put into Savings types,

@@ -26,6 +26,7 @@ class RecurringPayment {
     this.endDate,
     this.autoPost = true,
     this.paused = false,
+    this.subscription = false,
     required this.createdOn,
   });
 
@@ -46,9 +47,21 @@ class RecurringPayment {
   final bool autoPost;
   final bool paused;
 
+  /// A service paid for on a plan (streaming, cloud storage, software),
+  /// listed on the Subscriptions screen.
+  final bool subscription;
+
   /// Due dates before this were before the payment was set up, so they are
   /// neither posted nor shown as missed; the user logged them already.
   final DateTime createdOn;
+
+  /// How many times it falls due in a year.
+  double get timesPerYear => switch (unit) {
+        RepeatUnit.week => 365.25 / 7,
+        RepeatUnit.month => 12.0,
+        RepeatUnit.year => 1.0,
+      } /
+      every;
 
   String get scheduleLabel => every == 1 ? unit.adverb[0].toUpperCase() + unit.adverb.substring(1) : 'Every $every ${unit.label}s';
 
@@ -93,6 +106,7 @@ class RecurringPayment {
     DateTime? Function()? endDate,
     bool? autoPost,
     bool? paused,
+    bool? subscription,
   }) =>
       RecurringPayment(
         id: id,
@@ -106,6 +120,7 @@ class RecurringPayment {
         endDate: endDate != null ? endDate() : this.endDate,
         autoPost: autoPost ?? this.autoPost,
         paused: paused ?? this.paused,
+        subscription: subscription ?? this.subscription,
         createdOn: createdOn,
       );
 
@@ -121,6 +136,7 @@ class RecurringPayment {
         'end_date': endDate == null ? null : dateKey(endDate!),
         'auto_post': autoPost ? 1 : 0,
         'paused': paused ? 1 : 0,
+        'subscription': subscription ? 1 : 0,
         'created_on': dateKey(createdOn),
       };
 
@@ -136,6 +152,7 @@ class RecurringPayment {
         endDate: m['end_date'] == null ? null : DateTime.parse(m['end_date'] as String),
         autoPost: (m['auto_post'] as int) == 1,
         paused: (m['paused'] as int) == 1,
+        subscription: (m['subscription'] as int? ?? 0) == 1,
         createdOn: DateTime.parse(m['created_on'] as String),
       );
 }

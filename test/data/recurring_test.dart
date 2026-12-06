@@ -90,4 +90,26 @@ void main() {
     await upgraded.close();
     await databaseFactoryFfi.deleteDatabase(path);
   });
+
+  test('upgrading to version 8 marks payments under Subscriptions as subscriptions', () async {
+    final path = '${await databaseFactoryFfi.getDatabasesPath()}/v7_upgrade_test.db';
+    await databaseFactoryFfi.deleteDatabase(path);
+    final old = await databaseFactoryFfi.openDatabase(path,
+        options: OpenDatabaseOptions(
+            version: 7,
+            onCreate: (db, _) async {
+              await db.execute('CREATE TABLE categories (id INTEGER PRIMARY KEY, name TEXT)');
+              await db.execute('CREATE TABLE recurring (id INTEGER PRIMARY KEY, name TEXT, category_id INTEGER)');
+              await db.insert('categories', {'id': 1, 'name': 'Subscriptions'});
+              await db.insert('categories', {'id': 2, 'name': 'Rent'});
+              await db.insert('recurring', {'name': 'Netflix', 'category_id': 1});
+              await db.insert('recurring', {'name': 'House rent', 'category_id': 2});
+            }));
+    await old.close();
+    final upgraded = await AppDatabase.open(factory: databaseFactoryFfi, path: path);
+    final rows = await upgraded.db.query('recurring', columns: ['name', 'subscription'], orderBy: 'name');
+    expect(rows.map((r) => (r['name'], r['subscription'])), [('House rent', 0), ('Netflix', 1)]);
+    await upgraded.close();
+    await databaseFactoryFfi.deleteDatabase(path);
+  });
 }

@@ -228,7 +228,7 @@ Future<void> _seedBudgets(FinanceRepository repo, Map<String, int> cats, DateTim
   ]) {
     final r = RecurringPayment(
         name: name, categoryId: cats[cat]!, amount: amount, currency: 'PKR', startDate: monthsAgo(17, day),
-        autoPost: auto, createdOn: setUp);
+        autoPost: auto, subscription: cat == 'Subscriptions', createdOn: setUp);
     final id = await repo.saveRecurring(r);
     final logged = await repo.entries(EntryFilter(preset: DatePreset.custom, range: DateRange(setUp, monthsAgo(0, 31))));
     for (final due in r.dueDates(setUp, monthsAgo(0, 31))) {
