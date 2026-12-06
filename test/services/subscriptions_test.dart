@@ -62,6 +62,24 @@ void main() {
     expect(s.yearlyTotal, closeTo(s.monthlyTotal * 12, 0.001));
   });
 
+  test('a payment already logged or skipped today shows its following date as next', () {
+    final netflix = RecurringPayment(
+        id: 1, name: 'Netflix', categoryId: subs, amount: 1500, currency: 'PKR', startDate: DateTime(2026, 1, 6),
+        subscription: true, createdOn: DateTime(2026, 1, 1));
+    final domain = RecurringPayment(
+        id: 2, name: 'Domain', categoryId: subs, amount: 6000, currency: 'PKR', unit: RepeatUnit.year,
+        startDate: today, subscription: true, createdOn: today);
+    List<DateTime?> next(List<RecurringPost> posts) => buildSubscriptions(
+            payments: [netflix, domain], posts: posts, entries: const [], categories: categories, home: 'PKR',
+            rates: const {}, today: today)
+        .lines
+        .map((l) => l.next)
+        .toList();
+    expect(next(const []), [today, today]);
+    expect(next([RecurringPost(recurringId: 2, due: today, entryId: 9), RecurringPost(recurringId: 1, due: today, skipped: true)]),
+        [DateTime(2027, 1, 6), DateTime(2027, 12, 6)], reason: 'Netflix first, being dearer per month');
+  });
+
   test('finds subscription expenses that are not set up yet', () {
     final s = buildSubscriptions(
       payments: [payment('Netflix', 1500)],

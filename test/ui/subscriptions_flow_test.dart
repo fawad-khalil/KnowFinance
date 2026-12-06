@@ -77,7 +77,7 @@ void main() {
     await tester.tap(find.text('Save'));
     await settle();
     expect(find.textContaining('Yearly · next'), findsOneWidget);
-    expect(find.textContaining('PKR 500 a month'), findsOneWidget);
+    expect(find.textContaining('PKR 500/mo'), findsOneWidget);
     expect(find.text('PKR 1,499'), findsOneWidget, reason: '999 + 500 a month');
 
     await tester.runAsync(db.close);

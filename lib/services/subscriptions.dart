@@ -10,7 +10,8 @@ class SubscriptionLine {
 
   final RecurringPayment payment;
 
-  /// The next due date from today, or null when paused or ended.
+  /// The next due date from today that hasn't been paid or skipped, or
+  /// null when paused or ended.
   final DateTime? next;
 
   /// What it comes to per month and per year in the home currency, or null
@@ -79,6 +80,7 @@ const untrackedLookbackDays = 100;
 /// no recurring payment covers.
 SubscriptionsOverview buildSubscriptions({
   required List<RecurringPayment> payments,
+  List<RecurringPost> posts = const [],
   required List<Entry> entries,
   required Map<int, Category> categories,
   required String home,
@@ -89,13 +91,16 @@ SubscriptionsOverview buildSubscriptions({
 
   final lines = <SubscriptionLine>[];
   var monthly = 0.0, missing = 0;
+  final settled = <int, Set<String>>{};
+  for (final p in posts) {
+    settled.putIfAbsent(p.recurringId, () => {}).add(dateKey(p.due));
+  }
   for (final p in payments.where((p) => p.subscription)) {
-    final ahead = p.paused ? const <DateTime>[] : p.dueDates(today, DateTime(today.year + 2, today.month, today.day));
     final r = rate(p.currency);
     final yearly = r == null ? null : p.amount * r * p.timesPerYear;
     final line = SubscriptionLine(
       payment: p,
-      next: ahead.isEmpty ? null : ahead.first,
+      next: p.nextDue(today, settled: settled[p.id] ?? const {}),
       monthly: yearly == null ? null : yearly / 12,
       yearly: yearly,
     );

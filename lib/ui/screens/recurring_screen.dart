@@ -21,6 +21,7 @@ class RecurringScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final cats = ref.watch(categoryByIdProvider);
+    final settled = ref.watch(settledAheadProvider).value ?? const <int, Set<String>>{};
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
     return Scaffold(
@@ -63,8 +64,8 @@ class RecurringScreen extends ConsumerWidget {
                             cats[p.categoryId]?.name ?? '',
                             if (p.paused)
                               'paused'
-                            else if (_next(p, today) case final next?)
-                              'next ${DateFormat('d MMM').format(next)}'
+                            else if (p.nextDue(today, settled: settled[p.id] ?? const {}) case final next?)
+                              'next ${dueLabel(next, today)}'
                             else
                               'ended',
                           ].join(' · ')),
@@ -76,12 +77,10 @@ class RecurringScreen extends ConsumerWidget {
           ),
     );
   }
-
-  static DateTime? _next(RecurringPayment p, DateTime today) {
-    final ahead = p.dueDates(today, DateTime(today.year + 2, today.month, today.day));
-    return ahead.isEmpty ? null : ahead.first;
-  }
 }
+
+/// "3 Jan", or "6 Dec 2027" when [d] is in another year than [today].
+String dueLabel(DateTime d, DateTime today) => DateFormat(d.year == today.year ? 'd MMM' : 'd MMM yyyy').format(d);
 
 class RecurringForm extends ConsumerStatefulWidget {
   const RecurringForm({super.key, this.payment, this.draft});
@@ -233,12 +232,12 @@ class _RecurringFormState extends ConsumerState<RecurringForm> {
               controller: _name,
               autofocus: _p == null,
               textCapitalization: TextCapitalization.words,
-              decoration: const InputDecoration(
+              decoration: InputDecoration(
                 labelText: 'Name',
-                hintText: 'House rent, K-Electric, School fee',
+                hintText: _subscription ? 'Netflix, iCloud, Spotify' : 'House rent, K-Electric, School fee',
                 helperText: 'Used as the note on each expense, so it groups with the ones you log by hand.',
                 helperMaxLines: 2,
-                border: OutlineInputBorder(),
+                border: const OutlineInputBorder(),
               ),
               validator: (v) => (v ?? '').trim().isEmpty ? 'Enter a name' : null,
             ),
